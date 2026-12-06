@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akbari Stone Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a stone merchant's order sheet crossed with an architect's finish plan - exact, money-first.
+   IDEA: the stone yard's price boards: every floor painted in the actual slab it will get, with the bill running beside it.
+   PICTURE: large floor plans filled with marble and granite textures; tap any room to change its stone.
+   COLOUR and TYPE: stone itself carries the colour; ink charcoal, budget green/red only for the meter. Archivo + Inter.
+   LAYOUT: budget meter first, then category choices, then the plans, then the bill and reservations. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f3ef,#151411);--card:light-dark(#fff,#1e1c19);--ink:light-dark(#1d1b18,#efebe4);--mute:light-dark(#6b665d,#a8a195);--line:light-dark(#e3ded5,#36312b);--ok:#1f8a4c;--bad:#c2410c;--acc:#8a5a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+h1{font:800 clamp(28px,4.2vw,44px)/1.05 Archivo,Inter,sans-serif;margin:0;text-wrap:balance}
+h2{font:800 22px/1.15 Archivo,Inter,sans-serif;margin:34px 0 12px}
+.sub{color:var(--mute);margin:8px 0 0;max-width:66ch}
+.meter{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end}
+.big{font:800 clamp(34px,6vw,58px)/1 Archivo,Inter,sans-serif;white-space:nowrap}
+.big small{font-size:.42em;font-weight:600;color:var(--mute)}
+.left{font-weight:700;text-align:right;white-space:nowrap}
+.bar{grid-column:1/-1;height:14px;border-radius:99px;background:light-dark(#ece7de,#2b2722);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.bar.over i{background:var(--bad)}
+.opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:8px;font-size:15px}
+.seg{display:inline-flex;background:light-dark(#efebe4,#2b2722);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px Inter;min-height:40px;padding:0 12px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.in{display:inline-flex;align-items:center;gap:8px;color:var(--mute)}
+input[type=number]{width:92px;font:600 16px Inter;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center}
+.sw{width:52px;height:52px;border-radius:10px;grid-row:span 3;border:1px solid var(--line)}
+.cat b{font-size:15px}
+.cat .q{color:var(--mute);font-size:14px}
+.cat .c{font-weight:700;white-space:nowrap}
+select{font:500 16px Inter;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;min-height:44px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{font:600 15px Inter;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;position:relative}
+.plan svg{display:block;width:100%;height:auto;max-height:70vh}
+.plan .z{cursor:pointer;stroke:#3a3631;stroke-width:.18;transition:opacity .2s}
+.plan .z:hover,.plan .z.sel{stroke:#d9480f;stroke-width:.45}
+.plan text{font-family:Inter,sans-serif;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:.5;fill:#1d1b18}
+.pick{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);z-index:9}
+.pick h3{margin:0 0 2px;font:800 18px Archivo,Inter}
+.pick p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.stones{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:46vh;overflow:auto}
+.st{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px;min-height:52px;font:500 13px/1.25 Inter;cursor:pointer}
+.st[aria-pressed=true]{outline:3px solid var(--acc)}
+.st i{flex:none;width:38px;height:38px;border-radius:8px}
+.st b{display:block;font-size:14px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.btn{font:600 15px Inter;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:800}
+.scroll{overflow-x:auto}
+.notes{display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.notes li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px}
+.notes b{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.msg{color:var(--mute);font-size:14px;min-height:1.3em}
+.foot{color:var(--mute);font-size:13px;margin-top:28px}
+@media(max-width:600px){.meter{grid-template-columns:minmax(0,1fr)}.left{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mute)}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Marble and granite for Akbari Manor</h1>
+  <p class="sub">Each floor below is shaded in the stone it's getting, at the yard's own rates. Tap a room to try a different stone, or change a whole group further down. The total at the top moves with every change. Budget: 50 lakh.</p>
+
+  <div class="meter" id="meter">
+    <div><div class="big" id="total">Rs 0</div><div class="q" id="totalSub" style="color:var(--mute)"></div></div>
+    <div class="left" id="left"></div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div class="opts">
+      <span class="seg" role="group" aria-label="Quantities"><button id="mUser" aria-pressed="true">Your quantities</button><button id="mLean" aria-pressed="false">Lean order (drawings + 13–15%)</button></span>
+      <label class="in">Fixing + polish, Rs/sq ft <input type="number" id="labour" min="0" step="5" value="0" inputmode="numeric"></label>
+    </div>
+  </div>
+
+  <h2>Who gets what</h2>
+  <div class="cats" id="cats"></div>
+
+  <h2>Floor plans</h2>
+  <div class="tabs" id="tabs" role="group" aria-label="Floor"></div>
+  <div class="plan" id="plan"></div>
+  <p class="msg">Washrooms are counted floor and walls together, walls up to 9 ft. Every number on the plan is what you'd order, in sq ft, with the rate per sq ft next to it.</p>
+
+  <h2>Bill</h2>
+  <div class="scroll"><table class="stack" id="bill"></table></div>
+  <div class="actions">
+    <button class="btn primary" id="copy">Copy bill for WhatsApp</button>
+    <button class="btn" id="pdf" hidden>Save plan + bill (PDF)</button>
+    <button class="btn" id="reset">Reset to my suggestion</button>
+  </div>
+  <p class="msg" id="msg"></p>
+
+  <h2>Worth checking before you order</h2>
+  <ul class="notes" id="notes"></ul>
+  <p class="foot">Rates are per sq ft of stone from the yard boards, plus white marble at Rs 160 as quoted. Fixing, cement and polishing are extra until you put a rate in the box at the top. Areas are measured off the drawings. "Your quantities" uses your totals (washrooms 2,800, floors 4,800, roofs 5,200); "Lean order" uses the measured areas plus normal spare.</p>
+</div>
+<div class="pick" id="pick" hidden></div>
+
+<script id="zones" type="application/json">[{"id":"B3","name":"Bedroom","lv":"b","cat":"room","net":119.1,"poly":[[9.15,15.37],[9.15,12.28],[9.15,11.78],[9.15,4.78],[20.4,4.78],[20.4,15.37]],"lp":[14.77,10.07]},{"id":"B5","name":"Hall + open kitchen","lv":"b","cat":"room","net":440.3,"poly":[[0.67,28.12],[0.67,28.12],[0.67,15.87],[8.65,15.87],[9.15,15.87],[20.4,15.87],[20.65,15.87],[20.9,15.87],[20.9,15.37],[20.9,4.78],[29.15,4.78],[29.15,28.12]],"lp":[22.59,21.9]},{"id":"B1","name":"Rear passage","lv":"b","cat":"room","net":102.9,"poly":[[20.9,4.28],[20.4,4.28],[9.15,4.28],[8.65,4.28],[0.67,4.28],[0.67,4.28],[0.67,0.67],[29.15,0.67],[29.15,4.28]],"lp":[14.91,2.48]},{"id":"B2","name":"Bath","lv":"b","cat":"wash","net":308.2,"poly":[[8.65,11.78],[0.67,11.78],[0.67,11.78],[0.67,4.78],[8.65,4.78]],"floor":55.9,"walls":252.3,"lp":[4.66,8.28]},{"id":"B4","name":"Wardrobe","lv":"b","cat":"room","net":24.7,"poly":[[0.67,15.37],[0.67,15.37],[0.67,12.28],[8.65,12.28],[8.65,15.37]],"lp":[4.66,13.82]},{"id":"G1","name":"Outdoor wash","lv":"g","cat":"wash","net":152.2,"poly":[[28.98,5.17],[22.73,5.17],[22.73,1.17],[28.98,1.17]],"floor":25.0,"walls":127.2,"lp":[26.98,3.17]},{"id":"G2","name":"Wash 1","lv":"g","cat":"wash","net":254.4,"poly":[[45.68,11.78],[39.76,11.78],[39.76,4.86],[45.68,4.86]],"floor":40.9,"walls":213.5,"lp":[42.72,7.82]},{"id":"G3","name":"Wash 2","lv":"g","cat":"wash","net":256.5,"poly":[[52.18,11.78],[46.18,11.78],[46.18,4.86],[52.18,4.86]],"floor":41.5,"walls":215.0,"lp":[49.18,7.86]},{"id":"G4","name":"Wash 3","lv":"g","cat":"wash","net":291.8,"poly":[[85.59,12.29],[78.68,12.29],[78.68,4.86],[85.59,4.86]],"floor":51.3,"walls":240.5,"lp":[82.14,8.31]},{"id":"G5","name":"Wash 4","lv":"g","cat":"wash","net":243.5,"poly":[[86.09,12.29],[86.09,4.86],[91.1,4.86],[91.1,12.29]],"floor":37.2,"walls":206.3,"lp":[88.59,9.79]},{"id":"G8","name":"Bed 1","lv":"g","cat":"room","net":180.3,"poly":[[52.68,19.29],[52.68,12.28],[52.68,11.78],[52.68,4.86],[65.18,4.86],[65.18,19.29]],"lp":[58.93,12.03]},{"id":"G9","name":"Bed 2","lv":"g","cat":"room","net":180.3,"poly":[[78.18,4.86],[78.18,12.29],[78.18,12.54],[78.18,12.79],[78.18,19.29],[65.68,19.29],[65.68,4.86]],"lp":[71.93,12.07]},{"id":"G6","name":"Wardrobe","lv":"g","cat":"room","net":41.5,"poly":[[45.68,12.28],[45.68,19.29],[39.76,19.29],[39.76,12.28]],"lp":[42.72,15.24]},{"id":"G7","name":"Wardrobe","lv":"g","cat":"room","net":42.1,"poly":[[52.18,12.28],[52.18,19.29],[46.18,19.29],[46.18,12.28]],"lp":[49.18,15.28]},{"id":"G11","name":"Drawing + dining","lv":"g","cat":"main","net":265.8,"poly":[[86.09,12.79],[91.1,12.79],[91.1,34.2],[78.76,34.2],[78.68,34.2],[78.68,23.78],[78.68,23.28],[78.68,19.79],[78.68,19.29],[78.68,12.79],[85.59,12.79]],"lp":[84.89,23.53]},{"id":"G10","name":"Bed 3","lv":"g","cat":"room","net":178.9,"poly":[[45.68,19.79],[46.18,19.79],[52.18,19.79],[52.18,34.2],[52.1,34.2],[39.76,34.2],[39.76,19.79]],"lp":[45.97,27.0]},{"id":"G12","name":"TV lounge + passage","lv":"g","cat":"main","net":287.5,"poly":[[65.1,39.2],[52.76,39.2],[52.76,34.86],[52.76,34.53],[52.76,34.2],[52.68,34.2],[52.68,19.79],[65.18,19.79],[65.43,19.79],[65.68,19.79],[78.18,19.79],[78.18,23.28],[65.68,23.28],[65.43,23.28],[65.18,23.28],[65.18,23.78],[65.18,34.2],[65.1,34.2],[65.1,34.86],[65.18,34.86],[65.18,39.2]],"lp":[58.93,28.99]},{"id":"G13","name":"Kitchen","lv":"g","cat":"room","net":130.2,"poly":[[65.68,23.78],[78.18,23.78],[78.18,34.2],[78.1,34.2],[74.26,34.2],[73.6,34.2],[65.68,34.2]],"lp":[71.93,28.99]},{"id":"GS","name":"Stair landing","lv":"g","cat":"room","net":28.8,"poly":[[65.76,39.53],[65.76,39.2],[65.68,39.2],[65.68,34.86],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86]],"lp":[69.68,45.06]},{"id":"F1","name":"Bath 1","lv":"f","cat":"wash","net":270.6,"poly":[[39.76,12.28],[39.76,4.86],[45.85,4.86],[45.85,12.28]],"floor":45.1,"walls":225.5,"lp":[42.8,9.23]},{"id":"F2","name":"Bath 2","lv":"f","cat":"wash","net":264.2,"poly":[[46.35,4.86],[52.18,4.86],[52.18,12.28],[46.35,12.28]],"floor":43.2,"walls":221.0,"lp":[49.27,9.37]},{"id":"F3","name":"Bath 3","lv":"f","cat":"wash","net":239.79999999999998,"poly":[[83.55,4.86],[83.55,12.28],[78.68,12.28],[78.68,4.86]],"floor":36.1,"walls":203.7,"lp":[81.12,7.29]},{"id":"F5","name":"Bed","lv":"f","cat":"room","net":180.2,"poly":[[52.68,4.86],[65.18,4.86],[65.18,19.28],[52.68,19.28],[52.68,12.78],[52.68,12.28]],"lp":[58.93,12.07]},{"id":"F6","name":"Bed","lv":"f","cat":"room","net":180.2,"poly":[[65.68,4.86],[78.18,4.86],[78.18,12.28],[78.18,12.78],[78.18,19.28],[65.68,19.28]],"lp":[71.93,12.07]},{"id":"F8","name":"Study","lv":"f","cat":"room","net":101.6,"poly":[[91.1,4.86],[91.1,19.28],[84.05,19.28],[84.05,12.78],[84.05,12.28],[84.05,4.86]],"lp":[87.57,8.57]},{"id":"F4","name":"Dress / wardrobe","lv":"f","cat":"room","net":80.7,"poly":[[45.85,12.78],[46.35,12.78],[52.18,12.78],[52.18,19.28],[39.76,19.28],[39.76,12.78]],"lp":[45.97,16.03]},{"id":"F7","name":"Wardrobe","lv":"f","cat":"room","net":31.7,"poly":[[83.55,12.78],[83.55,19.28],[78.68,19.28],[78.68,12.78]],"lp":[81.12,15.21]},{"id":"F9","name":"Bed (bay window)","lv":"f","cat":"room","net":195.2,"poly":[[52.18,19.78],[52.18,34.2],[39.76,34.2],[39.76,19.78]],"lp":[45.97,25.99]},{"id":"F10","name":"Lounge + dining + kitchen","lv":"f","cat":"main","net":553.8,"poly":[[65.43,34.2],[65.1,34.2],[52.68,34.2],[52.68,19.78],[65.18,19.78],[65.43,19.78],[65.68,19.78],[78.18,19.78],[78.43,19.78],[78.68,19.78],[83.55,19.78],[84.05,19.78],[91.1,19.78],[91.1,34.2],[78.76,34.2],[74.26,34.2],[73.93,34.2],[73.6,34.2],[65.76,34.2]],"lp":[71.89,26.99]},{"id":"FS","name":"Stair landing","lv":"f","cat":"room","net":28.8,"poly":[[65.76,39.53],[65.76,39.2],[65.76,34.86],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86]],"lp":[69.68,45.06]},{"id":"R1","name":"Mumty landing","lv":"r","cat":"room","net":24.2,"poly":[[65.76,34.53],[65.76,34.2],[65.76,32.11],[73.6,32.11],[73.6,34.2],[73.6,34.53],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86],[65.76,39.53],[65.76,39.2],[65.76,34.86]],"lp":[69.68,45.06]},{"id":"V1","name":"Verandas (west + front)","lv":"g","cat":"out","net":254.0,"poly":[[39.1,46.03],[65.09,46.03],[65.09,39.87],[52.1,39.87],[52.1,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.86],[52.09,39.86],[52.09,34.87],[39.1,34.87],[39.1,34.87]],"lp":[46.51,40.35]},{"id":"V3","name":"Car porch","lv":"g","cat":"out","net":170.1,"poly":[[88.65,46.03],[88.65,34.87],[74.27,34.87],[74.27,46.03]],"lp":[83.07,40.45]},{"id":"BV","name":"Basement veranda","lv":"b","cat":"out","net":167.4,"poly":[[0.67,28.45],[29.48,28.45],[29.48,39.7],[23.4,33.62],[0.67,33.62]],"lp":[26.22,31.71]},{"id":"T","name":"Terraces + ledges","lv":"f","cat":"roof","net":1038.4,"poly":[[89.15,37.36],[94.26,37.36],[94.26,1.7],[39.43,1.7],[36.6,1.7],[29.48,1.7],[29.48,37.36],[36.6,37.36],[39.43,37.36],[39.43,46.53],[65.09,46.53],[65.09,34.87],[39.1,34.87],[39.1,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.86],[39.09,34.86],[39.09,4.2],[39.09,4.2],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.1,4.19],[39.1,4.19],[91.76,4.19],[91.76,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.2],[91.77,4.2],[91.77,34.86],[91.77,34.86],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.76,34.87],[91.76,34.87],[74.27,34.87],[74.27,46.53],[89.15,46.53]],"holes":[],"lp":[55.92,40.69]},{"id":"RF","name":"Top roof","lv":"r","cat":"roof","net":2124.6,"poly":[[35.11,1.7],[35.11,37.36],[49.8,37.36],[49.8,41.87],[65.26,41.87],[65.26,31.62],[74.1,31.62],[74.1,37.36],[94.26,37.36],[94.26,1.7]],"lp":[52.79,19.36]},{"id":"MR","name":"Mumty roof","lv":"r","cat":"roof","net":178.4,"poly":[[74.1,31.62],[74.1,50.77],[65.26,50.77],[65.26,31.62]],"lp":[69.68,36.04]},{"id":"SH","name":"Sehan (basement roof)","lv":"r","cat":"roof","net":915.6,"poly":[[0.0,33.95],[23.26,33.95],[29.81,39.56],[29.81,0.0],[0.0,0.0]],"lp":[14.9,16.98]}]</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Z = JSON.parse($('zones').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// stone yard boards (from the two photos)
+const STONES = [
+  { k: 'm160', t: 'm', r: 160, n: 'White marble', c: '#f3f2ee', v: '#cfcfca', note: 'your quote, not on the boards' },
+  { k: 'm190', t: 'm', r: 190, n: 'Pale beige marble', c: '#e6d6b8', v: '#c9b48e' },
+  { k: 'm200g', t: 'm', r: 200, n: 'Grey-white marble', c: '#d9dcdd', v: '#9aa1a5' },
+  { k: 'm200b', t: 'm', r: 200, n: 'Light beige marble', c: '#d7c3a1', v: '#b59a72' },
+  { k: 'm200d', t: 'm', r: 200, n: 'Sand brown marble', c: '#b89a74', v: '#8f7352' },
+  { k: 'm240k', t: 'm', r: 240, n: 'Charcoal marble', c: '#3c3f42', v: '#8b9094' },
+  { k: 'm240y', t: 'm', r: 240, n: 'Golden brown marble', c: '#b98a4e', v: '#8d6431' },
+  { k: 'm250', t: 'm', r: 250, n: 'Grey veined marble', c: '#b9bdbf', v: '#6f7579' },
+  { k: 'm260', t: 'm', r: 260, n: 'Maroon marble', c: '#7a3f42', v: '#d8c2c0' },
+  { k: 'm300', t: 'm', r: 300, n: 'Black + gold marble', c: '#221d1a', v: '#c9a46a' },
+  { k: 'm400w', t: 'm', r: 400, n: 'White veined marble', c: '#eeeeec', v: '#9fa3a6' },
+  { k: 'm400g', t: 'm', r: 400, n: 'Silver grey marble', c: '#c9cccd', v: '#7f8589' },
+  { k: 'm450', t: 'm', r: 450, n: 'Dark brown marble', c: '#5b4637', v: '#8a7260' },
+  { k: 'g500', t: 'g', r: 500, n: 'Brown speckled granite', c: '#8a6f5c', v: '#2d2420' },
+  { k: 'g510', t: 'g', r: 510, n: 'Salt + pepper granite', c: '#8f9193', v: '#262626' },
+  { k: 'g520', t: 'g', r: 520, n: 'Light grey granite', c: '#b8babb', v: '#4d4f51' },
+  { k: 'g550', t: 'g', r: 550, n: 'Dark green-black granite', c: '#2c332b', v: '#7a7b55' },
+  { k: 'g650', t: 'g', r: 650, n: 'Jet black granite', c: '#151516', v: '#3a3a3c' },
+];
+const S = Object.fromEntries(STONES.map(s => [s.k, s]));
+const CATS = [
+  { k: 'room', n: 'Rooms', d: 'Bedrooms, kitchen floors, wardrobes, study, passages, stair landings', def: 'm190' },
+  { k: 'gb', n: 'Granite in the basement', d: 'Basement bath (floor and walls) and the basement veranda', def: 'g510' },
+  { k: 'gg', n: 'Granite on the ground floor', d: '4 washrooms and the outdoor wash, TV lounge, drawing/dining, verandas, car porch', def: 'g500' },
+  { k: 'gf', n: 'Granite on the first floor', d: '3 baths (floor and walls) and the lounge/dining', def: 'g520' },
+  { k: 'roof', n: 'Roofs, terraces, sehan', d: 'White keeps the heat out. Top roof, mumty roof, sehan, first-floor terraces', def: 'm160' },
+  { k: 'stair', n: 'Stairs', d: 'Both inner flights and the outdoor stair, from the drawings. Yard quote Rs 800 a sq ft', def: 'g500', qty: 380 },
+  { k: 'kitchen', n: 'Kitchen counters', d: '3 kitchens, counters 2 ft 6 in deep. Yard quote Rs 800 a sq ft', def: 'g500', qty: 130 },
+];
+const grp = z => ['main', 'out', 'wash'].includes(z.cat) ? 'g' + z.lv : z.cat;
+const LV = { b: 'Basement', g: 'Ground floor', f: 'First floor', r: 'Roofs + sehan' };
+const BUDGET = 5000000;
+const USER = { floors: 4800, wash: 2800, roof: 5200 };
+const net = cat => Z.filter(z => z.cat === cat).reduce((a, z) => a + z.net, 0);
+const NET = { floors: net('room') + net('main') + net('out'), wash: net('wash'), roof: net('roof') };
+const SUG = { v: 4, cats: Object.fromEntries(CATS.map(c => [c.k, c.def])), zones: {}, mode: 'user', labour: 0, stairQty: 380, kitQty: 130, stairRate: 800, kitRate: 800 };
+let st;
+try { st = JSON.parse(localStorage.getItem('akb-stone') || 'null'); } catch (e) { st = null; }
+if (!st || st.v !== 4) st = JSON.parse(JSON.stringify(SUG));
+const save = () => { try { localStorage.setItem('akb-stone', JSON.stringify(st)); } catch (e) {} };
+
+function factor(z) {
+  if (st.mode === 'user') { const g = z.cat === 'wash' ? 'wash' : z.cat === 'roof' ? 'roof' : 'floors'; return USER[g] / NET[g]; }
+  return (z.cat === 'room' || z.cat === 'main') ? 1.155 : 1.134;
+}
+const stoneOf = z => S[st.zones[z.id] || st.cats[grp(z)]];
+const qtyOf = z => z.net * factor(z);
+const lakh = v => (v / 100000).toFixed(v >= 1e6 ? 1 : 2) + ' lakh';
+const rs = v => 'Rs ' + Math.round(v).toLocaleString('en-PK');
+
+// patterns
+function patterns() {
+  let d = '';
+  for (const s of STONES) {
+    if (s.t === 'm') {
+      d += `<pattern id="p_${s.k}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="12" height="12" fill="${s.c}"/><path d="M0 3 C3 2 5 5 8 4 S11 6 12 5" stroke="${s.v}" stroke-width=".25" fill="none" opacity=".8"/><path d="M0 9 C2 8 6 11 9 9.5 S11 10 12 10.5" stroke="${s.v}" stroke-width=".15" fill="none" opacity=".6"/></pattern>`;
+    } else {
+      let dots = ''; let seed = s.r;
+      const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < 46; i++) dots += `<circle cx="${(rnd() * 6).toFixed(2)}" cy="${(rnd() * 6).toFixed(2)}" r="${(.07 + rnd() * .16).toFixed(2)}" fill="${i % 3 ? s.v : '#f2efe9'}" opacity="${i % 3 ? .75 : .5}"/>`;
+      d += `<pattern id="p_${s.k}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${s.c}"/>${dots}</pattern>`;
+    }
+  }
+  return d;
+}
+const swatch = k => `background:${S[k].c};background-image:${S[k].t === 'm' ? `linear-gradient(118deg,transparent 40%,${S[k].v} 42%,transparent 46%),linear-gradient(150deg,transparent 62%,${S[k].v}99 63%,transparent 66%)` : `radial-gradient(${S[k].v} 1px,transparent 1.4px),radial-gradient(#f2efe9aa 1px,transparent 1.3px)`};background-size:${S[k].t === 'm' ? '100% 100%' : '7px 7px,9px 9px'}`;
+const opt = (k, sel) => STONES.map(s => `<option value="${s.k}" ${s.k === sel ? 'selected' : ''}>${s.n}, Rs ${s.r}</option>`).join('');
+
+// ---------- groups ----------
+function catQty(c) {
+  if (c.k === 'stair') return st.stairQty; if (c.k === 'kitchen') return st.kitQty;
+  return Z.filter(z => grp(z) === c.k).reduce((a, z) => a + qtyOf(z), 0);
+}
+function catCost(c) {
+  if (c.k === 'stair') return st.stairQty * (st.stairRate || S[st.cats.stair].r);
+  if (c.k === 'kitchen') return st.kitQty * (st.kitRate || S[st.cats.kitchen].r);
+  return Z.filter(z => grp(z) === c.k).reduce((a, z) => a + qtyOf(z) * stoneOf(z).r, 0);
+}
+function drawCats() {
+  $('cats').innerHTML = CATS.map(c => {
+    const over = Z.some(z => grp(z) === c.k && st.zones[z.id]);
+    return `<div class="cat"><i class="sw" style="${swatch(st.cats[c.k])}"></i><b>${c.n}</b><span class="q">${c.d}</span>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-cat="${c.k}" aria-label="${c.n} stone">${opt(c.k, st.cats[c.k])}</select></span>
+      <span></span><span class="q">${(c.k === 'stair' || c.k === 'kitchen') ? `<label class="in">sq ft <input type="number" data-q="${c.k}" value="${c.k === 'stair' ? st.stairQty : st.kitQty}" min="0" step="10" inputmode="numeric"></label> <label class="in">Rs/sq ft <input type="number" data-r="${c.k}" value="${(c.k === 'stair' ? st.stairRate : st.kitRate) || ''}" placeholder="board" min="0" step="10" inputmode="numeric"></label>` : `${Math.round(catQty(c)).toLocaleString('en-PK')} sq ft${over ? ' · some rooms changed on the plan' : ''}`}</span>
+      <span></span><span class="c">${rs(catCost(c))}</span></div>`;
+  }).join('');
+}
+$('cats').addEventListener('change', e => {
+  const s = e.target.closest('select[data-cat]'); if (s) { st.cats[s.dataset.cat] = s.value; render(); return; }
+  const rr = e.target.closest('input[data-r]'); if (rr) { const v = Math.max(0, Number(rr.value) || 0); if (rr.dataset.r === 'stair') st.stairRate = v; else st.kitRate = v; render(); return; }
+  const q = e.target.closest('input[data-q]'); if (q) { const v = Math.max(0, Number(q.value) || 0); if (q.dataset.q === 'stair') st.stairQty = v; else st.kitQty = v; render(); }
+});
+
+// ---------- plans ----------
+let lv = 'g', sel = null;
+$('tabs').innerHTML = Object.entries(LV).map(([k, v]) => `<button class="tab" data-lv="${k}" aria-pressed="${k === lv}">${v}</button>`).join('');
+$('tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; lv = b.dataset.lv; for (const t of $('tabs').children) t.setAttribute('aria-pressed', t === b); drawPlan(); };
+function planSVG(level, w) {
+  const zs = Z.filter(z => z.lv === level);
+  const pts = zs.flatMap(z => z.poly); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs) - 2, y0 = Math.min(...ys) - 2, W = Math.max(...xs) - x0 + 2, H = Math.max(...ys) - y0 + 2;
+  const path = z => 'M' + z.poly.map(p => p.join(' ')).join('L') + 'Z' + (z.holes || []).map(h => 'M' + h.map(p => p.join(' ')).join('L') + 'Z').join('');
+  const fs = Math.max(W, H) / 70;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" ${w ? `width="${w}" height="${Math.round(w * H / W)}"` : ''} role="img" aria-label="${LV[level]} stone plan"><defs>${patterns()}</defs><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#f7f5f1"/>`;
+  for (const z of zs) s += `<path class="z${sel === z.id ? ' sel' : ''}" data-id="${z.id}" d="${path(z)}" fill="url(#p_${stoneOf(z).k})" fill-rule="evenodd"/>`;
+  for (const z of zs) {
+    const big = (z.floor || z.net) > 90, [lx, ly] = z.lp;
+    s += `<text x="${lx}" y="${ly - fs * .2}" font-size="${fs * (big ? 1 : .8)}" font-weight="700" text-anchor="middle">${esc(big ? z.name : z.id)}</text>`;
+    if (!big) s += `<text x="${lx}" y="${ly + fs * .75}" font-size="${fs * .62}" text-anchor="middle">Rs ${stoneOf(z).r}</text>`;
+    if (big) s += `<text x="${lx}" y="${ly + fs * .95}" font-size="${fs * .7}" text-anchor="middle">${esc(stoneOf(z).n)}</text><text x="${lx}" y="${ly + fs * 1.85}" font-size="${fs * .7}" text-anchor="middle">${Math.round(qtyOf(z))} sq ft · Rs ${stoneOf(z).r}</text>`;
+  }
+  s += `<g transform="translate(${x0 + W - fs * 2.2} ${y0 + fs * 2.2})"><path d="M0 ${-fs * 1.4} L${fs * .55} ${fs * .3} L0 0 L${-fs * .55} ${fs * .3}Z" fill="#1d1b18"/><text y="${fs * 1.3}" font-size="${fs * .8}" text-anchor="middle" font-weight="700">N</text></g>`;
+  return s + '</svg>';
+}
+function drawPlan() { $('plan').innerHTML = planSVG(lv); }
+$('plan').addEventListener('click', e => { const p = e.target.closest('.z'); if (!p) return; openPick(Z.find(z => z.id === p.dataset.id)); });
+function openPick(z) {
+  sel = z.id; drawPlan();
+  const cur = stoneOf(z).k, isWash = z.cat === 'wash';
+  const pk = $('pick'); pk.hidden = false;
+  pk.innerHTML = `<h3></h3><p>${Math.round(qtyOf(z))} sq ft to order${isWash ? ` (floor ${Math.round(z.floor)} + walls ${Math.round(z.walls)} net)` : ''} · now ${rs(qtyOf(z) * stoneOf(z).r)}</p>
+    <div class="stones">${STONES.map(s => `<button class="st" data-k="${s.k}" aria-pressed="${s.k === cur}"><i style="${swatch(s.k)}"></i><span><b>Rs ${s.r}</b>${s.n}</span></button>`).join('')}</div>
+    <div class="row"><button class="btn" id="pkReset">Same as group</button><button class="btn primary" id="pkClose">Done</button></div>`;
+  pk.querySelector('h3').textContent = `${z.id}  ${z.name}`;
+  pk.querySelector('.stones').onclick = e => { const b = e.target.closest('.st'); if (!b) return; if (b.dataset.k === st.cats[grp(z)]) delete st.zones[z.id]; else st.zones[z.id] = b.dataset.k; render(); openPick(z); };
+  $('pkReset').onclick = () => { delete st.zones[z.id]; render(); openPick(z); };
+  $('pkClose').onclick = closePick;
+}
+function closePick() { $('pick').hidden = true; sel = null; drawPlan(); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pick').hidden) closePick(); });
+
+// ---------- totals + bill ----------
+function totals() {
+  const lines = CATS.map(c => ({ c, q: catQty(c), cost: catCost(c) }));
+  const qty = lines.reduce((a, l) => a + l.q, 0), mat = lines.reduce((a, l) => a + l.cost, 0), lab = qty * st.labour;
+  return { lines, qty, mat, lab, all: mat + lab };
+}
+function drawMeter(t) {
+  $('total').innerHTML = `Rs ${lakh(t.all)} <small>of 50 lakh</small>`;
+  $('totalSub').textContent = st.labour ? `${rs(t.mat)} stone + ${rs(t.lab)} fixing · ${Math.round(t.qty).toLocaleString('en-PK')} sq ft` : `${rs(t.mat)} stone only, ${Math.round(t.qty).toLocaleString('en-PK')} sq ft · fixing not included yet`;
+  const left = BUDGET - t.all;
+  $('left').innerHTML = left >= 0 ? `<span style="color:var(--ok)">${rs(left)} left</span>` : `<span style="color:var(--bad)">${rs(-left)} over</span>`;
+  $('barI').style.width = Math.min(100, t.all / BUDGET * 100) + '%';
+  $('bar').classList.toggle('over', left < 0);
+}
+function drawBill(t) {
+  const head = '<thead><tr><th>Group</th><th>Stone</th><th class="n">Sq ft</th><th class="n">Rate</th><th class="n">Cost</th></tr></thead>';
+  const rows = t.lines.map(l => {
+    const zs = Z.filter(z => grp(z) === l.c.k), mixed = zs.some(z => st.zones[z.id]);
+    const sr = l.c.k === 'stair' ? st.stairRate : l.c.k === 'kitchen' ? st.kitRate : 0;
+    return `<tr><td>${l.c.n}</td><td>${S[st.cats[l.c.k]].n}${mixed ? ' + room changes' : ''}</td><td class="n">${Math.round(l.q).toLocaleString('en-PK')}</td><td class="n">${mixed ? 'mixed' : 'Rs ' + (sr || S[st.cats[l.c.k]].r)}</td><td class="n">${rs(l.cost)}</td></tr>`;
+  }).join('');
+  const lab = st.labour ? `<tr><td>Fixing + polish</td><td>Rs ${st.labour} per sq ft</td><td class="n">${Math.round(t.qty).toLocaleString('en-PK')}</td><td class="n">Rs ${st.labour}</td><td class="n">${rs(t.lab)}</td></tr>` : '';
+  $('bill').innerHTML = head + '<tbody>' + rows + lab + `<tr class="tot"><td>Total</td><td></td><td class="n">${Math.round(t.qty).toLocaleString('en-PK')}</td><td></td><td class="n">${rs(t.all)}</td></tr></tbody>`;
+}
+function drawNotes(t) {
+  const leanSave = (() => { const keep = st.mode; st.mode = 'lean'; const a = totals().mat; st.mode = 'user'; const b = totals().mat; st.mode = keep; return b - a; })();
+    const roomsSum = Z.filter(z => z.cat === 'wash');
+  const washWalls = roomsSum.reduce((a, z) => a + z.walls, 0) * (st.mode === 'user' ? USER.wash / NET.wash : 1.134);
+  const N = [
+    ['Fixing isn\'t counted yet', `These are stone prices only. After the stone, 50 lakh leaves about Rs ${Math.max(0, Math.floor((BUDGET - t.mat) / t.qty))} a sq ft for fixing, cement, polishing and transport. Ask the mistri for his rate and type it in the box at the top.`],
+    ['Kitchen counters are a guess', 'I\'ve taken about 20 ft of counter in the ground-floor kitchen, 16 ft upstairs and 12 ft in the basement, all 2 ft 6 in deep, which comes to 130 sq ft with a little spare. Send the real lengths and I\'ll fix it.'],
+    ['Stairs are steps only', 'Treads on both inner flights and the outdoor stair come to about 325 sq ft, 380 with spare. If the risers get granite too, add roughly 40%.'],
+    ['You\'re ordering about 20% extra', `Your totals sit 20 to 23% above what the drawings measure. Most builders order 13 to 15% extra. Doing that saves about ${rs(leanSave)}, and nothing looks different. Try "Lean order" at the top.`],
+    ['Washroom walls are the biggest cost', `Roughly ${Math.round(washWalls).toLocaleString('en-PK')} sq ft of the washroom figure is wall. Granite on walls is heavy and slow to fix. A lot of people do granite on the floor and around the shower, and tiles above. I\'ve left it all granite as you asked.`],
+    ['Keep the roof marble rough', 'White marble on the roof keeps the rooms below cooler, but ask for it unpolished. Polished marble on a roof is very slippery when it rains.'],
+  ];
+  $('notes').innerHTML = N.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('');
+}
+function render() {
+  for (const b of [$('mUser'), $('mLean')]) b.setAttribute('aria-pressed', (b.id === 'mUser') === (st.mode === 'user'));
+  $('labour').value = st.labour;
+  const t = totals(); drawMeter(t); drawCats(); drawPlan(); drawBill(t); drawNotes(t); save();
+}
+$('mUser').onclick = () => { st.mode = 'user'; render(); };
+$('mLean').onclick = () => { st.mode = 'lean'; render(); };
+$('labour').addEventListener('input', () => { st.labour = Math.max(0, Number($('labour').value) || 0); const t = totals(); drawMeter(t); drawBill(t); save(); });
+$('reset').onclick = () => { st = JSON.parse(JSON.stringify(SUG)); closePick(); render(); msg('Back to the suggested plan.'); };
+const msg = t => { $('msg').textContent = t; };
+function billText() {
+  const t = totals();
+  let s = `*Akbari Manor - stone order*\n`;
+  for (const l of t.lines) { const sr = l.c.k === 'stair' ? st.stairRate : l.c.k === 'kitchen' ? st.kitRate : 0; s += `${l.c.n}: ${Math.round(l.q)} sq ft - ${S[st.cats[l.c.k]].n} Rs ${sr || S[st.cats[l.c.k]].r} = ${rs(l.cost)}\n`; }
+  const ch = Object.entries(st.zones); if (ch.length) s += `Room changes: ${ch.map(([id, k]) => `${id} ${S[k].n} Rs ${S[k].r}`).join(', ')}\n`;
+  if (st.labour) s += `Fixing + polish: Rs ${st.labour}/sq ft = ${rs(t.lab)}\n`;
+  return s + `*Total: ${rs(t.all)} (${lakh(t.all)})*`;
+}
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(billText()); msg('Copied. Paste it into WhatsApp.'); } catch (e) { msg('Copy was blocked here - long-press the bill table to copy instead.'); } };
+render();
+
+// ---------- PDF ----------
+(window.claude && claude.use ? claude.use('downloads') : Promise.resolve(null)).then(dl => {
+  if (!dl || !window.jspdf) return;
+  $('pdf').hidden = false;
+  $('pdf').onclick = async () => {
+    msg('Preparing PDF…');
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const t = totals();
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(20); pdf.text('Akbari Manor - marble + granite order', 36, 48);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(11); let y = 80;
+    for (const l of t.lines) { pdf.text(`${l.c.n}`, 36, y); pdf.text(`${S[st.cats[l.c.k]].n}`, 250, y); pdf.text(`${Math.round(l.q).toLocaleString('en-PK')} sq ft`, 500, y, { align: 'right' }); pdf.text(rs(l.cost), 640, y, { align: 'right' }); y += 18; }
+    if (st.labour) { pdf.text(`Fixing + polish @ Rs ${st.labour}/sq ft`, 36, y); pdf.text(rs(t.lab), 640, y, { align: 'right' }); y += 18; }
+    pdf.setFont('helvetica', 'bold'); pdf.text('Total', 36, y + 6); pdf.text(rs(t.all), 640, y + 6, { align: 'right' });
+    const ch = Object.entries(st.zones); if (ch.length) { pdf.setFont('helvetica', 'normal'); pdf.text(pdf.splitTextToSize('Room changes: ' + ch.map(([id, k]) => `${id} ${S[k].n} Rs ${S[k].r}`).join(', '), 760), 36, y + 32); }
+    for (const l of Object.keys(LV)) {
+      const svg = planSVG(l, 1600).replace(/class="z( sel)?"/g, 'stroke="#3a3631" stroke-width=".18"').replace(/<text /g, '<text font-family="Helvetica" stroke="#fff" stroke-width=".5" paint-order="stroke" ');
+      const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode().catch(() => {});
+      const c = document.createElement('canvas'); c.width = img.width || 1600; c.height = img.height || 1000; c.getContext('2d').drawImage(img, 0, 0);
+      pdf.addPage(); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.text(LV[l], 36, 40);
+      const W = 770, H = Math.min(500, W * c.height / c.width), Wd = H * c.width / c.height;
+      pdf.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', 36, 56, Wd, H);
+    }
+    try { await dl.save({ filename: 'Akbari-Manor-Stone-Plan.pdf', data: pdf.output('blob') }); msg('Saved.'); }
+    catch (e) { msg(e && e.code === 'declined' ? 'Not saved.' : 'Saving is not available here.'); }
+  };
+});
+}
+</script>
+</body>
+</html>
