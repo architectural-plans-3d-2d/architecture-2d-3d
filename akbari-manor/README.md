@@ -1,6 +1,6 @@
 # Akbari Manor
 
-Our house in Datta, Mansehra.
+Our house in Daata, Mansehra.
 
 - `index.html` - every floor in 3D, laid in the stone it's getting, with the stone bill under it.
 - `walkthrough/` - walk through the house and see every ceiling, light and fan.
