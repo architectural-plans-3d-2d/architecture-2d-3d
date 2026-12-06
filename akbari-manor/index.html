@@ -1,14 +1,232 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akbari Manor</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akbari Manor Floors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f3ef,#151411);--ink:light-dark(#1d1b18,#efebe4);--mute:light-dark(#6b665d,#a8a195);--card:light-dark(#fff,#1e1c19);--line:light-dark(#e3ded5,#36312b)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 20px}
-h1{font-size:44px;line-height:1.05;margin:0 0 8px}p{color:var(--mute)}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px;color:inherit;text-decoration:none}
-a.card b{font-size:20px;display:block;margin-bottom:4px}
-</style></head><body><main>
-<h1>Akbari Manor</h1><p>Datta, Mansehra. Finishing plans for the house.</p>
-<a class="card" href="stone-plan/"><b>Stone plan</b>Which marble and granite goes in every room, with rates and the running total.</a>
-<a class="card" href="walkthrough/"><b>Walk through the house</b>3D model with every ceiling, light, fan and chandelier in place.</a>
-</main></body></html>
+/* VOICE: an architect's finish schedule handed to the owner - sure of itself, nothing to fiddle with.
+   IDEA: the exploded axonometric on a presentation board: four floor plates floating in a stack, each laid in its real stone.
+   PICTURE: the stack itself, large, turning slowly; tap a room to read its stone.
+   COLOUR and TYPE: white board, black ink, one vermilion for the total; the stones bring their own colour. Sofia Sans Condensed + Instrument Sans.
+   LAYOUT: full-width model, then a ruled schedule like a drawing title block. Square corners, hairlines, no cards. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0e0d);--ink:light-dark(#111,#f1efea);--mute:light-dark(#6d6a65,#a19d95);--rule:light-dark(#111,#f1efea);--hair:light-dark(#dcd9d3,#33302c);--hot:#ff4a1c;--stage:light-dark(#ecebe7,#1a1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.stage{position:relative;height:min(78vh,820px);min-height:440px;background:var(--stage);overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.wrap.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-top:52px;padding-bottom:18px}
+h1{font:800 clamp(40px,7vw,88px)/.9 "Sofia Sans Condensed",sans-serif;margin:0;letter-spacing:-.01em;text-transform:uppercase}
+.top p{margin:0;font-size:15px;color:var(--mute);max-width:36ch}
+.lvl{position:absolute;font:800 18px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;color:var(--ink);pointer-events:none;white-space:nowrap;transform:translate(0,-100%);padding-left:8px;border-left:3px solid var(--hot)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:8px 10px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap}
+.tip b{display:block;font-size:14px}
+.hint{position:absolute;right:max(4vw,16px);top:16px;font-size:13px;color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;border-bottom:2px solid var(--rule);padding:34px 0 22px;align-items:end}
+.tot{font:800 clamp(56px,10vw,120px)/.85 "Sofia Sans Condensed",sans-serif;color:var(--hot);white-space:nowrap}
+.tot small{font-size:.3em;color:var(--ink);font-weight:700;margin-left:.3em}
+.head p{margin:0;max-width:52ch}
+.head .sm{color:var(--mute);font-size:14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:14px 10px 8px 0;border-bottom:1px solid var(--rule)}
+td{padding:14px 10px 14px 0;border-bottom:1px solid var(--hair);vertical-align:middle;font-size:16px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.no{font:800 22px "Sofia Sans Condensed",sans-serif;width:44px;color:var(--mute)}
+.mq{display:none}@media(max-width:760px){.mq{display:inline}}.chip{display:inline-block;width:46px;height:30px;vertical-align:middle;margin-right:12px;border:1px solid var(--hair);background-size:cover}
+tr.sum td{border-bottom:2px solid var(--rule);font-weight:700;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:2px solid var(--rule);margin-bottom:60px}
+.cols div{padding:22px 22px 26px 0}
+.cols div+div{padding-left:22px;border-left:1px solid var(--hair)}
+.cols b{display:block;font:800 26px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;margin-bottom:8px}
+.cols p{margin:0;font-size:15px;color:var(--ink)}
+.where{padding:20px 0;border-bottom:1px solid var(--hair);font-size:15px;color:var(--mute)}
+.where strong{color:var(--ink);font-weight:600}
+@media(max-width:760px){.stage{height:150vw;max-height:none}.head{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.cols div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}.lvl{font-size:11px}
+.stack thead{display:none}.stack tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;padding:14px 0;border-bottom:1px solid var(--hair);row-gap:4px}.stack td{border:0;padding:0 8px 0 0;font-size:15px}.stack td.no{grid-row:span 3;font-size:20px}.stack td:nth-child(2){font-weight:600}.stack td:nth-child(3){grid-column:2/4;color:var(--ink);display:flex;align-items:center}.stack td:nth-child(3) .mq{display:none}@media(max-width:760px){.mq{display:inline}}.chip{width:34px;height:22px;flex:none}.stack td.rate{grid-column:2;color:var(--mute);font-size:14px;text-align:left}.stack td.qty{display:none}.stack td.cost{grid-column:3;grid-row:1;font-weight:600}.stack tr.sum{grid-template-columns:minmax(0,1fr) auto;border-bottom:2px solid var(--rule)}.stack tr.sum td:empty{display:none}.stack tr.sum td{font-size:17px;border:0;text-align:left}.stack tr.sum td:last-child{grid-column:2;grid-row:1;text-align:right}.stack tr.sum td:nth-last-child(2){grid-column:1;color:var(--mute);font-weight:500;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap top"><h1>Akbari Manor floors</h1><p>Every floor of the house, laid in the stone it's getting.</p></header>
+<section class="stage" id="stage">
+  <div class="hint">Drag to turn · tap a room</div>
+  <div class="tip" id="tip" hidden></div>
+</section>
+
+<div class="wrap">
+  <div class="head">
+    <div class="tot">42.2<small>lakh</small></div>
+    <div><p>Stone for the whole house comes to <strong>Rs 42,23,551</strong> for 13,311 sq ft. That's the stone only, at the yard's board prices. Fixing, cement and polishing come on top.</p><p class="sm">Budget 50 lakh · about Rs 7.8 lakh left for fixing, which is roughly Rs 58 a sq ft</p></div>
+  </div>
+
+  <table class="stack">
+    <thead><tr><th></th><th>Where</th><th>Stone</th><th class="n">Rate / sq ft</th><th class="n">Sq ft</th><th class="n">Cost</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="where"><strong>Granite goes</strong> on every washroom floor and wall up to 9 ft, the TV lounge, the drawing/dining room, the first-floor lounge, both verandas, the car porch and the basement veranda. <strong>Marble</strong> covers the bedrooms, kitchen floors, wardrobes, study and passages, and white marble goes on the roofs to keep the heat down.</p>
+
+  <div class="cols">
+    <div><b>Fixing</b><p>Ask the mistri for his rate. Anything under about Rs 58 a sq ft keeps the whole job inside 50 lakh.</p></div>
+    <div><b>Spare stone</b><p>The quantities carry about 20% extra. Ordering the normal 13 to 15% would knock around Rs 2.4 lakh off.</p></div>
+    <div><b>Roof</b><p>Lay the white marble on the roof unpolished. Polished marble outside gets slippery the moment it rains.</p></div>
+  </div>
+</div>
+
+<script id="zones" type="application/json">[{"id":"B3","name":"Bedroom","lv":"b","cat":"room","net":119.1,"poly":[[9.15,15.37],[9.15,12.28],[9.15,11.78],[9.15,4.78],[20.4,4.78],[20.4,15.37]],"lp":[14.77,10.07]},{"id":"B5","name":"Hall + open kitchen","lv":"b","cat":"room","net":440.3,"poly":[[0.67,28.12],[0.67,28.12],[0.67,15.87],[8.65,15.87],[9.15,15.87],[20.4,15.87],[20.65,15.87],[20.9,15.87],[20.9,15.37],[20.9,4.78],[29.15,4.78],[29.15,28.12]],"lp":[22.59,21.9]},{"id":"B1","name":"Rear passage","lv":"b","cat":"room","net":102.9,"poly":[[20.9,4.28],[20.4,4.28],[9.15,4.28],[8.65,4.28],[0.67,4.28],[0.67,4.28],[0.67,0.67],[29.15,0.67],[29.15,4.28]],"lp":[14.91,2.48]},{"id":"B2","name":"Bath","lv":"b","cat":"wash","net":308.2,"poly":[[8.65,11.78],[0.67,11.78],[0.67,11.78],[0.67,4.78],[8.65,4.78]],"floor":55.9,"walls":252.3,"lp":[4.66,8.28]},{"id":"B4","name":"Wardrobe","lv":"b","cat":"room","net":24.7,"poly":[[0.67,15.37],[0.67,15.37],[0.67,12.28],[8.65,12.28],[8.65,15.37]],"lp":[4.66,13.82]},{"id":"G1","name":"Outdoor wash","lv":"g","cat":"wash","net":152.2,"poly":[[28.98,5.17],[22.73,5.17],[22.73,1.17],[28.98,1.17]],"floor":25.0,"walls":127.2,"lp":[26.98,3.17]},{"id":"G2","name":"Wash 1","lv":"g","cat":"wash","net":254.4,"poly":[[45.68,11.78],[39.76,11.78],[39.76,4.86],[45.68,4.86]],"floor":40.9,"walls":213.5,"lp":[42.72,7.82]},{"id":"G3","name":"Wash 2","lv":"g","cat":"wash","net":256.5,"poly":[[52.18,11.78],[46.18,11.78],[46.18,4.86],[52.18,4.86]],"floor":41.5,"walls":215.0,"lp":[49.18,7.86]},{"id":"G4","name":"Wash 3","lv":"g","cat":"wash","net":291.8,"poly":[[85.59,12.29],[78.68,12.29],[78.68,4.86],[85.59,4.86]],"floor":51.3,"walls":240.5,"lp":[82.14,8.31]},{"id":"G5","name":"Wash 4","lv":"g","cat":"wash","net":243.5,"poly":[[86.09,12.29],[86.09,4.86],[91.1,4.86],[91.1,12.29]],"floor":37.2,"walls":206.3,"lp":[88.59,9.79]},{"id":"G8","name":"Bed 1","lv":"g","cat":"room","net":180.3,"poly":[[52.68,19.29],[52.68,12.28],[52.68,11.78],[52.68,4.86],[65.18,4.86],[65.18,19.29]],"lp":[58.93,12.03]},{"id":"G9","name":"Bed 2","lv":"g","cat":"room","net":180.3,"poly":[[78.18,4.86],[78.18,12.29],[78.18,12.54],[78.18,12.79],[78.18,19.29],[65.68,19.29],[65.68,4.86]],"lp":[71.93,12.07]},{"id":"G6","name":"Wardrobe","lv":"g","cat":"room","net":41.5,"poly":[[45.68,12.28],[45.68,19.29],[39.76,19.29],[39.76,12.28]],"lp":[42.72,15.24]},{"id":"G7","name":"Wardrobe","lv":"g","cat":"room","net":42.1,"poly":[[52.18,12.28],[52.18,19.29],[46.18,19.29],[46.18,12.28]],"lp":[49.18,15.28]},{"id":"G11","name":"Drawing + dining","lv":"g","cat":"main","net":265.8,"poly":[[86.09,12.79],[91.1,12.79],[91.1,34.2],[78.76,34.2],[78.68,34.2],[78.68,23.78],[78.68,23.28],[78.68,19.79],[78.68,19.29],[78.68,12.79],[85.59,12.79]],"lp":[84.89,23.53]},{"id":"G10","name":"Bed 3","lv":"g","cat":"room","net":178.9,"poly":[[45.68,19.79],[46.18,19.79],[52.18,19.79],[52.18,34.2],[52.1,34.2],[39.76,34.2],[39.76,19.79]],"lp":[45.97,27.0]},{"id":"G12","name":"TV lounge + passage","lv":"g","cat":"main","net":287.5,"poly":[[65.1,39.2],[52.76,39.2],[52.76,34.86],[52.76,34.53],[52.76,34.2],[52.68,34.2],[52.68,19.79],[65.18,19.79],[65.43,19.79],[65.68,19.79],[78.18,19.79],[78.18,23.28],[65.68,23.28],[65.43,23.28],[65.18,23.28],[65.18,23.78],[65.18,34.2],[65.1,34.2],[65.1,34.86],[65.18,34.86],[65.18,39.2]],"lp":[58.93,28.99]},{"id":"G13","name":"Kitchen","lv":"g","cat":"room","net":130.2,"poly":[[65.68,23.78],[78.18,23.78],[78.18,34.2],[78.1,34.2],[74.26,34.2],[73.6,34.2],[65.68,34.2]],"lp":[71.93,28.99]},{"id":"GS","name":"Stair landing","lv":"g","cat":"room","net":28.8,"poly":[[65.76,39.53],[65.76,39.2],[65.68,39.2],[65.68,34.86],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86]],"lp":[69.68,45.06]},{"id":"F1","name":"Bath 1","lv":"f","cat":"wash","net":270.6,"poly":[[39.76,12.28],[39.76,4.86],[45.85,4.86],[45.85,12.28]],"floor":45.1,"walls":225.5,"lp":[42.8,9.23]},{"id":"F2","name":"Bath 2","lv":"f","cat":"wash","net":264.2,"poly":[[46.35,4.86],[52.18,4.86],[52.18,12.28],[46.35,12.28]],"floor":43.2,"walls":221.0,"lp":[49.27,9.37]},{"id":"F3","name":"Bath 3","lv":"f","cat":"wash","net":239.79999999999998,"poly":[[83.55,4.86],[83.55,12.28],[78.68,12.28],[78.68,4.86]],"floor":36.1,"walls":203.7,"lp":[81.12,7.29]},{"id":"F5","name":"Bed","lv":"f","cat":"room","net":180.2,"poly":[[52.68,4.86],[65.18,4.86],[65.18,19.28],[52.68,19.28],[52.68,12.78],[52.68,12.28]],"lp":[58.93,12.07]},{"id":"F6","name":"Bed","lv":"f","cat":"room","net":180.2,"poly":[[65.68,4.86],[78.18,4.86],[78.18,12.28],[78.18,12.78],[78.18,19.28],[65.68,19.28]],"lp":[71.93,12.07]},{"id":"F8","name":"Study","lv":"f","cat":"room","net":101.6,"poly":[[91.1,4.86],[91.1,19.28],[84.05,19.28],[84.05,12.78],[84.05,12.28],[84.05,4.86]],"lp":[87.57,8.57]},{"id":"F4","name":"Dress / wardrobe","lv":"f","cat":"room","net":80.7,"poly":[[45.85,12.78],[46.35,12.78],[52.18,12.78],[52.18,19.28],[39.76,19.28],[39.76,12.78]],"lp":[45.97,16.03]},{"id":"F7","name":"Wardrobe","lv":"f","cat":"room","net":31.7,"poly":[[83.55,12.78],[83.55,19.28],[78.68,19.28],[78.68,12.78]],"lp":[81.12,15.21]},{"id":"F9","name":"Bed (bay window)","lv":"f","cat":"room","net":195.2,"poly":[[52.18,19.78],[52.18,34.2],[39.76,34.2],[39.76,19.78]],"lp":[45.97,25.99]},{"id":"F10","name":"Lounge + dining + kitchen","lv":"f","cat":"main","net":553.8,"poly":[[65.43,34.2],[65.1,34.2],[52.68,34.2],[52.68,19.78],[65.18,19.78],[65.43,19.78],[65.68,19.78],[78.18,19.78],[78.43,19.78],[78.68,19.78],[83.55,19.78],[84.05,19.78],[91.1,19.78],[91.1,34.2],[78.76,34.2],[74.26,34.2],[73.93,34.2],[73.6,34.2],[65.76,34.2]],"lp":[71.89,26.99]},{"id":"FS","name":"Stair landing","lv":"f","cat":"room","net":28.8,"poly":[[65.76,39.53],[65.76,39.2],[65.76,34.86],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86]],"lp":[69.68,45.06]},{"id":"R1","name":"Mumty landing","lv":"r","cat":"room","net":24.2,"poly":[[65.76,34.53],[65.76,34.2],[65.76,32.11],[73.6,32.11],[73.6,34.2],[73.6,34.53],[73.6,34.86],[73.6,50.27],[65.76,50.27],[65.76,39.86],[65.76,39.53],[65.76,39.2],[65.76,34.86]],"lp":[69.68,45.06]},{"id":"V1","name":"Verandas (west + front)","lv":"g","cat":"out","net":254.0,"poly":[[39.1,46.03],[65.09,46.03],[65.09,39.87],[52.1,39.87],[52.1,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.87],[52.09,39.86],[52.09,39.86],[52.09,34.87],[39.1,34.87],[39.1,34.87]],"lp":[46.51,40.35]},{"id":"V3","name":"Car porch","lv":"g","cat":"out","net":170.1,"poly":[[88.65,46.03],[88.65,34.87],[74.27,34.87],[74.27,46.03]],"lp":[83.07,40.45]},{"id":"BV","name":"Basement veranda","lv":"b","cat":"out","net":167.4,"poly":[[0.67,28.45],[29.48,28.45],[29.48,39.7],[23.4,33.62],[0.67,33.62]],"lp":[26.22,31.71]},{"id":"T","name":"Terraces + ledges","lv":"f","cat":"roof","net":1038.4,"poly":[[89.15,37.36],[94.26,37.36],[94.26,1.7],[39.43,1.7],[36.6,1.7],[29.48,1.7],[29.48,37.36],[36.6,37.36],[39.43,37.36],[39.43,46.53],[65.09,46.53],[65.09,34.87],[39.1,34.87],[39.1,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.87],[39.09,34.86],[39.09,34.86],[39.09,4.2],[39.09,4.2],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.09,4.19],[39.1,4.19],[39.1,4.19],[91.76,4.19],[91.76,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.19],[91.77,4.2],[91.77,4.2],[91.77,34.86],[91.77,34.86],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.77,34.87],[91.76,34.87],[91.76,34.87],[74.27,34.87],[74.27,46.53],[89.15,46.53]],"holes":[],"lp":[55.92,40.69]},{"id":"RF","name":"Top roof","lv":"r","cat":"roof","net":2124.6,"poly":[[35.11,1.7],[35.11,37.36],[49.8,37.36],[49.8,41.87],[65.26,41.87],[65.26,31.62],[74.1,31.62],[74.1,37.36],[94.26,37.36],[94.26,1.7]],"lp":[52.79,19.36]},{"id":"MR","name":"Mumty roof","lv":"r","cat":"roof","net":178.4,"poly":[[74.1,31.62],[74.1,50.77],[65.26,50.77],[65.26,31.62]],"lp":[69.68,36.04]},{"id":"SH","name":"Sehan (basement roof)","lv":"r","cat":"roof","net":915.6,"poly":[[0.0,33.95],[23.26,33.95],[29.81,39.56],[29.81,0.0],[0.0,0.0]],"lp":[14.9,16.98]}]</script>
+<script id="walls" type="application/json">{"b":[[0.67,4.53,29.48,4.53,0.5],[29.48,0.67,29.48,39.7,0.667],[0.67,28.45,29.48,28.45,0.667],[8.9,4.53,8.9,15.62,0.5],[20.65,4.53,20.65,15.62,0.5],[0.67,12.03,8.9,12.03,0.5],[0.67,15.62,20.65,15.62,0.5]],"g":[[22.23,0.92,29.48,0.92,0.5],[22.23,5.42,29.48,5.42,0.5],[22.48,0.67,22.48,5.67,0.5],[29.23,0.67,29.23,5.67,0.5],[39.43,4.53,91.43,4.53,0.667],[91.43,4.53,91.43,34.53,0.667],[39.43,4.53,39.43,34.53,0.667],[39.43,34.53,52.43,34.53,0.667],[52.43,34.53,52.43,39.53,0.667],[52.43,39.53,65.43,39.53,0.667],[65.43,34.53,78.43,34.53,0.667],[78.43,34.53,91.43,34.53,0.667],[45.93,4.53,45.93,19.54,0.5],[39.43,12.03,52.43,12.03,0.5],[39.43,19.54,52.43,19.54,0.5],[52.43,4.53,52.43,34.53,0.5],[52.43,19.54,65.43,19.54,0.5],[65.43,4.53,65.43,19.54,0.5],[65.43,23.53,65.43,34.53,0.5],[65.43,34.53,65.43,39.53,0.5],[65.43,19.54,78.43,19.54,0.5],[65.43,23.53,78.43,23.53,0.5],[78.43,4.53,78.43,12.54,0.5],[78.43,12.54,78.43,34.53,0.5],[78.43,12.54,91.43,12.54,0.5],[85.84,4.53,85.84,12.54,0.5],[65.43,39.53,65.43,50.6,0.667],[73.93,34.53,73.93,50.6,0.667],[65.43,50.6,73.93,50.6,0.667]],"f":[[65.43,34.53,78.43,34.53,0.667],[65.43,39.53,65.43,50.6,0.667],[73.93,34.53,73.93,50.6,0.667],[65.43,50.6,73.93,50.6,0.667],[39.43,4.53,91.43,4.53,0.667],[91.43,4.53,91.43,34.53,0.667],[39.43,4.53,39.43,34.53,0.667],[39.43,34.53,65.43,34.53,0.667],[73.93,34.53,91.43,34.53,0.667],[46.1,4.53,46.1,12.53,0.5],[39.43,12.53,52.43,12.53,0.5],[39.43,19.53,52.43,19.53,0.5],[52.43,4.53,52.43,34.53,0.5],[52.43,19.53,65.43,19.53,0.5],[65.43,4.53,65.43,19.53,0.5],[65.43,19.53,78.43,19.53,0.5],[78.43,4.53,78.43,19.53,0.5],[78.43,12.53,83.8,12.53,0.5],[83.8,4.53,83.8,19.53,0.5],[78.43,19.53,91.43,19.53,0.5],[65.43,34.53,65.43,39.53,0.667]]}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const $ = id => document.getElementById(id);
+const Z = JSON.parse($('zones').textContent), WALLS = JSON.parse($('walls').textContent);
+const STONE = {
+  m160: { n: 'White marble', r: 160, base: '#f2f1ed', vein: '#c7c6c1', t: 'm' },
+  m190: { n: 'Pale beige marble', r: 190, base: '#e5d4b4', vein: '#bea67c', t: 'm' },
+  g500: { n: 'Brown speckled granite', r: 500, base: '#8a6f5c', vein: '#2b221d', t: 'g' },
+  g510: { n: 'Salt and pepper granite', r: 510, base: '#8f9294', vein: '#202122', t: 'g' },
+  g520: { n: 'Light grey granite', r: 520, base: '#b9bbbc', vein: '#45474a', t: 'g' },
+};
+const pick = z => ['main', 'out', 'wash'].includes(z.cat) ? { b: 'g510', g: 'g500', f: 'g520' }[z.lv] : z.cat === 'roof' ? 'm160' : 'm190';
+const ROWS = [
+  ['Rooms', 'm190', 2757], ['Roofs, terraces and sehan', 'm160', 5200], ['Basement granite', 'g510', 580],
+  ['Ground floor granite', 'g500', 2647], ['First floor granite', 'g520', 1617], ['Stairs', 'g500', 380, 800], ['Kitchen counters', 'g500', 130, 800],
+];
+
+// stone textures, painted once and reused for the schedule chips and the model
+function paint(k, size = 512) {
+  const s = STONE[k], c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+  let seed = s.r * 7 + 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = s.base; g.fillRect(0, 0, size, size);
+  if (s.t === 'm') {
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .08})`; g.beginPath(); g.arc(rnd() * size, rnd() * size, 20 + rnd() * 90, 0, 7); g.fill(); }
+    for (let i = 0; i < 9; i++) {
+      g.strokeStyle = s.vein; g.globalAlpha = .25 + rnd() * .45; g.lineWidth = .6 + rnd() * 2.2; g.beginPath();
+      let x = rnd() * size, y = 0; g.moveTo(x, y);
+      while (y < size) { const nx = x + (rnd() - .5) * 70, ny = y + 20 + rnd() * 40; g.quadraticCurveTo(x + (rnd() - .5) * 60, (y + ny) / 2, nx, ny); x = nx; y = ny; }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  } else {
+    for (let i = 0; i < size * size / 9; i++) {
+      const r = rnd(); g.fillStyle = r < .55 ? s.vein : r < .8 ? '#f4f1ea' : (s.r === 500 ? '#b5654a' : '#6b6e70');
+      g.globalAlpha = .35 + rnd() * .55; const d = .6 + rnd() * 2.6; g.fillRect(rnd() * size, rnd() * size, d, d);
+    }
+    g.globalAlpha = 1;
+  }
+  g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.strokeRect(0, 0, size, size);   // slab joint
+  return c;
+}
+const CANV = Object.fromEntries(Object.keys(STONE).map(k => [k, paint(k)]));
+
+// schedule
+const lakh = v => (v / 100000).toFixed(2) + ' lakh';
+let sum = 0, sq = 0;
+$('rows').innerHTML = ROWS.map(([w, k, q, rate], i) => {
+  const r = rate || STONE[k].r, cost = q * r; sum += cost; sq += q;
+  return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${w}</td><td><span class="chip" style="background-image:url(${CANV[k].toDataURL('image/jpeg', .7)})"></span>${STONE[k].n}</td><td class="n rate">Rs ${r} a sq ft<span class="mq"> · ${q.toLocaleString('en-PK')} sq ft</span></td><td class="n qty">${q.toLocaleString('en-PK')} sq ft</td><td class="n cost">Rs ${lakh(cost)}</td></tr>`;
+}).join('') + `<tr class="sum"><td></td><td>Total</td><td></td><td></td><td class="n">${sq.toLocaleString('en-PK')} sq ft</td><td class="n">Rs ${lakh(sum)}</td></tr>`;
+
+// ---------- the model ----------
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = .25;
+controls.minDistance = 60; controls.maxDistance = 900; controls.maxPolarAngle = Math.PI * .47; controls.enablePan = false;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 1.25));
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.9); sun.position.set(-70, 150, 60); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 100, bottom: -100, near: 10, far: 420 }); sun.shadow.bias = -.0008;
+scene.add(sun);
+
+const GAP = 0;
+const LV = { b: 0, g: 1, f: 2, r: 3 }, LVN = { b: 'Basement', g: 'Ground floor', f: 'First floor', r: 'Roof and sehan' };
+const tex = {}; for (const k in CANV) { const t = new THREE.CanvasTexture(CANV[k]); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 4, 1 / 4); t.anisotropy = 4; tex[k] = t; }
+const mats = {}; for (const k in tex) mats[k] = new THREE.MeshStandardMaterial({ map: tex[k], roughness: STONE[k].t === 'g' ? .35 : .45, metalness: 0 });
+const plateM = new THREE.MeshStandardMaterial({ color: '#d7d3cc', roughness: .9 });
+const wallM = new THREE.MeshStandardMaterial({ color: '#fbfaf8', roughness: .85 });
+let OX = 0, OY = 0;
+const shape = (pts, holes) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x - OX, OY - y) : s.moveTo(x - OX, OY - y)); (holes || []).forEach(h => { const p = new THREE.Path(); h.forEach(([x, y], i) => i ? p.lineTo(x - OX, OY - y) : p.moveTo(x - OX, OY - y)); s.holes.push(p); }); return s; };
+const pickable = [];
+const byLv = { b: [], g: [], f: [], r: [] }; for (const z of Z) byLv[z.lv].push(z);
+const NARROW = stage.clientWidth / stage.clientHeight < .9;
+if (NARROW) controls.autoRotate = false;
+const CELL = NARROW ? { b: [0, -130], g: [0, -44], f: [0, 44], r: [0, 132] } : { b: [-58, -38], g: [58, -38], f: [-58, 40], r: [58, 40] };
+const labelPos = {};
+for (const lv of Object.keys(byLv)) {
+  const y = 0;
+  // each floor sits in its own cell of a 2 x 2 board
+  const xs = byLv[lv].flatMap(z => z.poly.map(p => p[0])), ys = byLv[lv].flatMap(z => z.poly.map(p => p[1]));
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  OX = cx - CELL[lv][0]; OY = cy - CELL[lv][1];
+  const x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5;
+  labelPos[lv] = new THREE.Vector3(x0 - OX, .2, y0 - OY - 2.5);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .8, y1 - y0), plateM);
+  plate.position.set((x0 + x1) / 2 - OX, y - .42, (y0 + y1) / 2 - OY); plate.receiveShadow = true; scene.add(plate);
+  for (const z of byLv[lv]) {
+    const k = pick(z);
+    const g = new THREE.ExtrudeGeometry(shape(z.poly, z.holes), { depth: .12, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
+    const m = new THREE.Mesh(g, mats[k]); m.receiveShadow = true; m.userData = { z, k }; scene.add(m); pickable.push(m);
+    if (z.cat === 'wash') {   // walls in granite too
+      z.poly.forEach((p, i) => { const q = z.poly[(i + 1) % z.poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < .2) return;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(L, 2.6, .12), mats[k]); b.position.set((p[0] + q[0]) / 2 - OX, y + 1.42, (p[1] + q[1]) / 2 - OY);
+        b.rotation.y = -Math.atan2(q[1] - p[1], q[0] - p[0]); b.castShadow = true; scene.add(b); });
+    }
+  }
+  for (const [ax, ay, bx, by, th] of (WALLS[lv] || [])) {
+    const L = Math.hypot(bx - ax, by - ay); if (L < .1) continue;
+    const w = new THREE.Mesh(new THREE.BoxGeometry(L + th, 2.4, th), wallM);
+    w.position.set((ax + bx) / 2 - OX, y + 1.32, (ay + by) / 2 - OY); w.rotation.y = -Math.atan2(by - ay, bx - ax);
+    w.castShadow = true; w.receiveShadow = true; scene.add(w);
+  }
+}
+// floor labels
+const labels = Object.keys(LV).map(lv => { const d = document.createElement('div'); d.className = 'lvl'; d.textContent = LVN[lv]; stage.appendChild(d);
+  return { d, p: labelPos[lv] }; });
+
+const target = new THREE.Vector3(0, 0, NARROW ? 6 : 12);
+function frame() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const d = NARROW ? 560 : (w / h < 1.3 ? 360 : 300);
+  controls.target.copy(target); NARROW ? camera.position.set(target.x, target.y + d * .9, target.z + d * .42) : camera.position.set(target.x + d * .18, target.y + d * .82, target.z + d * .55); controls.update();
+}
+new ResizeObserver(frame).observe(stage); frame();
+
+// tap / hover a room
+const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), tip = $('tip');
+let down = null;
+function show(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, camera);
+  const hit = ray.intersectObjects(pickable, false)[0];
+  if (!hit) { tip.hidden = true; return; }
+  const { z, k } = hit.object.userData;
+  tip.innerHTML = '<b></b><span></span>'; tip.querySelector('b').textContent = z.name;
+  tip.querySelector('span').textContent = `${STONE[k].n} · Rs ${STONE[k].r} a sq ft${z.cat === 'wash' ? ' · floor and walls' : ''}`;
+  tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
+}
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { controls.autoRotate = false; show(e); } down = null; });
+renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) show(e); });
+renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  controls.update(); renderer.render(scene, camera);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const l of labels) { tmp.copy(l.p).project(camera); l.d.style.left = ((tmp.x + 1) / 2 * w) + 'px'; l.d.style.top = ((1 - tmp.y) / 2 * h) + 'px'; l.d.hidden = tmp.z > 1; }
+});
+}
+</script>
+</body>
+</html>
