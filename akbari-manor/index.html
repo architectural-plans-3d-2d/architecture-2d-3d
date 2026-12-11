@@ -116,7 +116,7 @@ const STONE = {
   g500: { n: 'Brown speckled granite', r: 500, base: '#8a6f5c', vein: '#2b221d', t: 'g' },
   g510: { n: 'Salt and pepper granite', r: 510, base: '#8f9294', vein: '#202122', t: 'g' },
   g520: { n: 'Light grey granite', r: 520, base: '#bcbebf', vein: '#45474a', t: 'g' },
-  g550: { n: 'Black granite', r: 550, base: '#1b1d1c', vein: '#4a4c45', t: 'g' },
+  g550: { n: 'Black granite', r: 550, base: '#121413', vein: '#4a4c45', t: 'g' },
   t300: { n: 'Washroom tiles', r: 300, base: '#d9d6d0', vein: '#b9b5ae', t: 't' },
 };
 const pick = z => z.id === 'G13' ? 'g550' : z.lv === 'b' ? 'm190' : z.cat === 'roof' ? 'm160' : z.cat === 'wash' ? 't300' : ['main', 'out'].includes(z.cat) ? 'g500' : 'm190';
@@ -133,6 +133,11 @@ function paint(k, size) {
       g.strokeStyle = s.vein; g.globalAlpha = .18; g.lineWidth = size * .012; g.stroke();
       g.globalAlpha = .55 + rnd() * .3; g.lineWidth = size * (.002 + rnd() * .004); g.stroke();
     }
+    g.globalAlpha = 1;
+  } else if (s.r === 550) {
+    // black slab with sparse olive and gold flecks and a few faint dark-green streaks, like the board
+    for (let i = 0; i < 5; i++) { let x = rnd() * size, y = 0; g.beginPath(); g.moveTo(x, y); while (y < size) { x += (rnd() - .5) * size * .2; y += size * .08; g.lineTo(x, y); } g.strokeStyle = '#2f3a2c'; g.globalAlpha = .55; g.lineWidth = size * (.01 + rnd() * .02); g.stroke(); }
+    for (let i = 0; i < size * size / 260; i++) { g.fillStyle = rnd() < .7 ? '#55613f' : '#9a7f45'; g.globalAlpha = .45 + rnd() * .4; const d = size / 400 + rnd() * size / 140; g.fillRect(rnd() * size, rnd() * size, d, d * (.5 + rnd())); }
     g.globalAlpha = 1;
   } else if (s.t === 't') {
     const n = 4, c2 = size / n;
