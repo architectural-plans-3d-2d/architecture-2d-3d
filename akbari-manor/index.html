@@ -62,7 +62,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .total p{margin:0;max-width:42ch;color:var(--mute)}
 .total p strong{color:var(--ink);font-weight:600}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:40px}
-.meter i{display:block;height:100%;width:71.6%;background:var(--hot);border-radius:99px}
+.meter i{display:block;height:100%;width:71.7%;background:var(--hot);border-radius:99px}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:-30px 0 44px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding-bottom:20px}
 .tile{position:relative;border-radius:18px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background-size:cover;border:1px solid var(--line)}
@@ -92,7 +92,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 <div class="wrap">
   <div class="total">
     <div class="big"><em>35.8</em><small>lakh</small></div>
-    <p><strong>Rs 35,79,670</strong> for 13,197 sq ft of stone and tiles. Fixing, cement and polishing are extra.</p>
+    <p><strong>Rs 35,84,570</strong> for 13,197 sq ft of stone and tiles. Fixing, cement and polishing are extra.</p>
   </div>
   <div class="meter"><i></i></div>
   <div class="legend"><span>Stone + tiles 35.8 lakh</span><span>14.2 lakh left · budget 50 lakh</span></div>
@@ -119,8 +119,8 @@ const STONE = {
   g550: { n: 'Black granite', r: 550, base: '#121413', vein: '#4a4c45', t: 'g' },
   t300: { n: 'Washroom tiles', r: 300, base: '#d9d6d0', vein: '#b9b5ae', t: 't' },
 };
-const pick = z => ['GS', 'FS', 'R1'].includes(z.id) ? 'g500' : z.id === 'G13' ? 'g550' : z.cat === 'wash' ? 't300' : z.lv === 'b' ? 'm190' : z.cat === 'roof' ? 'm160' : z.cat === 'wash' ? 't300' : ['main', 'out'].includes(z.cat) ? 'g500' : 'm190';
-const ROWS = [['Washrooms, all floors', 't300', 2652], ['Roofs, terraces and sehan', 'm160', 5200], ['Rooms', 'm190', 1675], ['Kitchen floor', 'g550', 157], ['Basement, except washroom', 'm190', 1063], ['TV lounge + first-floor lounge', 'g500', 1012], ['Drawing/dining, verandas, car porch', 'g500', 830], ['Stairs', 'g500', 380, 800], ['Stair landings', 'g500', 98], ['Kitchen counters + island', 'g550', 130]];
+const pick = z => ['GS', 'FS', 'R1'].includes(z.id) ? 'g550' : z.id === 'G13' ? 'g550' : z.cat === 'wash' ? 't300' : z.lv === 'b' ? 'm190' : z.cat === 'roof' ? 'm160' : z.cat === 'wash' ? 't300' : ['main', 'out'].includes(z.cat) ? 'g500' : 'm190';
+const ROWS = [['Washrooms, all floors', 't300', 2652], ['Roofs, terraces and sehan', 'm160', 5200], ['Rooms', 'm190', 1675], ['Kitchen floor', 'g550', 157], ['Basement, except washroom', 'm190', 1063], ['TV lounge + first-floor lounge', 'g500', 1012], ['Drawing/dining, verandas, car porch', 'g500', 830], ['Stairs', 'g550', 380, 800], ['Stair landings', 'g550', 98], ['Kitchen counters + island', 'g550', 130]];
 function paint(k, size) {
   const s = STONE[k], c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
   let seed = s.r * 7 + 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
