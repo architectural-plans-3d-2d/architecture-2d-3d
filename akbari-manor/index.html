@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>
 (function () {
-  var BUILD = '20261211110334', base = location.pathname.replace(/[^/]*$/, '');
+  var BUILD = '20261211110401', base = location.pathname.replace(/[^/]*$/, '');
   var up = base.indexOf('/walkthrough/') > -1 ? '../' : '';
   fetch(base + up + 'version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
@@ -140,7 +140,7 @@ function paint(k, size) {
     g.strokeStyle = '#a7a29a'; g.lineWidth = size / 160;
     for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * c2, 0); g.lineTo(i * c2, size); g.stroke(); g.beginPath(); g.moveTo(0, i * c2); g.lineTo(size, i * c2); g.stroke(); }
   } else {
-    for (let i = 0; i < size * size / 7; i++) { const r = rnd(); g.fillStyle = r < .55 ? s.vein : r < (s.r === 550 ? .62 : .8) ? '#f4f1ea' : (s.r === 500 ? '#b5654a' : '#6b6e70'); g.globalAlpha = .35 + rnd() * .55; const d = size / 300 + rnd() * size / 110; g.fillRect(rnd() * size, rnd() * size, d, d); }
+    for (let i = 0; i < size * size / 7; i++) { const r = rnd(); g.fillStyle = r < .55 ? s.vein : r < (s.r === 550 ? .58 : .8) ? '#f4f1ea' : (s.r === 500 ? '#b5654a' : '#6b6e70'); g.globalAlpha = (s.r === 550 ? .18 : .35) + rnd() * (s.r === 550 ? .3 : .55); const d = size / 300 + rnd() * size / 110; g.fillRect(rnd() * size, rnd() * size, d, d); }
     g.globalAlpha = 1;
   }
   return c;
