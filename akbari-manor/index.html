@@ -165,6 +165,8 @@ $('tiles').innerHTML = ROWS.map(([w, k, q, rate]) => { const r = rate || STONE[k
 const LV = { b: 'Basement', g: 'Ground floor', f: 'First floor', r: 'Roof + sehan' };
 let lv = 'g', on = null;
 const fmt = n => n.toLocaleString('en-PK');
+const ft = v => { let i = Math.round(v * 12), f = Math.floor(i / 12); i -= f * 12; return i ? `${f}'${i}"` : `${f}'`; };
+const dims = z => { const xs = z.poly.map(p => p[0]), ys = z.poly.map(p => p[1]); const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); let a = 0; z.poly.forEach((p, i) => { const q = z.poly[(i + 1) % z.poly.length]; a += p[0] * q[1] - q[0] * p[1]; }); const [m, n] = w < h ? [w, h] : [h, w]; return (Math.abs(a / 2) / (w * h) > .96 ? '' : 'up to ') + `${ft(m)} x ${ft(n)}`; };
 const LQ = k => Z.filter(z => z.lv === k).reduce((a, z) => a + z.q, 0);
 $('tabs').innerHTML = Object.entries(LV).map(([k, v]) => `<button data-lv="${k}" aria-pressed="${k === lv}">${v}<small>${fmt(LQ(k))} sq ft</small></button>`).join('');
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; lv = b.dataset.lv; on = null; $('tip').hidden = true; for (const t of $('tabs').children) t.setAttribute('aria-pressed', t === b); draw(); };
@@ -191,11 +193,12 @@ function draw() {
     for (const z of zs) {
       const k = pick(z), big = (z.floor || z.net) > 90, [lx, ly] = z.lp, t = esc(z.name), sub = `${fmt(z.q)} sq ft · Rs ${STONE[k].r}`;
       if (big) {
-        const w = Math.max(t.length * fs * .56, sub.length * fs * .4) + fs * .9, h = fs * 2.5;
-        o += `<g class="lab"><rect x="${lx - w / 2}" y="${ly - h / 2}" width="${w}" height="${h}" rx="${fs * .4}" fill="rgba(14,15,16,.82)"/><text x="${lx}" y="${ly - fs * .12}" font-size="${fs * .95}" font-weight="700" fill="#f3f1ec" text-anchor="middle">${t}</text><text x="${lx}" y="${ly + fs * .95}" font-size="${fs * .66}" fill="#b8f5d0" text-anchor="middle">${sub}</text></g>`;
+        const dm = dims(z), w = Math.max(t.length * fs * .56, sub.length * fs * .4, dm.length * fs * .44) + fs * .9, h = fs * 3.4;
+        o += `<g class="lab"><rect x="${lx - w / 2}" y="${ly - h / 2}" width="${w}" height="${h}" rx="${fs * .4}" fill="rgba(14,15,16,.82)"/><text x="${lx}" y="${ly - fs * .55}" font-size="${fs * .95}" font-weight="700" fill="#f3f1ec" text-anchor="middle">${t}</text><text x="${lx}" y="${ly + fs * .45}" font-size="${fs * .72}" font-weight="600" fill="#f3f1ec" text-anchor="middle">${dm}</text><text x="${lx}" y="${ly + fs * 1.3}" font-size="${fs * .66}" fill="#b8f5d0" text-anchor="middle">${sub}</text></g>`;
       } else {
-        const s1 = `${fmt(z.q)} sq ft`, s2 = `Rs ${STONE[k].r}`, w = Math.max(t.length * fs * .47, s1.length * fs * .4) + fs * .6, h = fs * 2.8;
-        o += `<g class="lab"><rect x="${lx - w / 2}" y="${ly - h / 2}" width="${w}" height="${h}" rx="${fs * .35}" fill="rgba(14,15,16,.82)"/><text x="${lx}" y="${ly - fs * .55}" font-size="${fs * .78}" font-weight="700" fill="#f3f1ec" text-anchor="middle">${t}</text><text x="${lx}" y="${ly + fs * .35}" font-size="${fs * .64}" fill="#b8f5d0" text-anchor="middle">${s1}</text><text x="${lx}" y="${ly + fs * 1.1}" font-size="${fs * .64}" fill="#b8f5d0" text-anchor="middle">${s2}</text></g>`;
+        const dm = dims(z).replace('up to ', '~'), s1 = `${fmt(z.q)} sq ft · Rs ${STONE[k].r}`, w = Math.max(t.length * fs * .47, s1.length * fs * .36, dm.length * fs * .4) + fs * .6, h = fs * 2.9;
+        const zx = z.poly.map(p => p[0]), sc = Math.min(1, (Math.max(...zx) - Math.min(...zx)) * 1.08 / w);
+        o += `<g class="lab" transform="translate(${lx} ${ly}) scale(${sc}) translate(${-lx} ${-ly})"><rect x="${lx - w / 2}" y="${ly - h / 2}" width="${w}" height="${h}" rx="${fs * .35}" fill="rgba(14,15,16,.82)"/><text x="${lx}" y="${ly - fs * .6}" font-size="${fs * .74}" font-weight="700" fill="#f3f1ec" text-anchor="middle">${t}</text><text x="${lx}" y="${ly + fs * .25}" font-size="${fs * .64}" font-weight="600" fill="#f3f1ec" text-anchor="middle">${dm}</text><text x="${lx}" y="${ly + fs * 1.0}" font-size="${fs * .56}" fill="#b8f5d0" text-anchor="middle">${s1}</text></g>`;
       }
     }
     return o + '</g>';
@@ -213,7 +216,7 @@ $('plan').addEventListener('click', e => {
   if (!p) { tip.hidden = true; on = null; draw(); return; }
   const z = Z.find(z => z.id === p.dataset.id), k = pick(z); on = z.id; draw();
   tip.innerHTML = '<b></b><span></span>'; tip.querySelector('b').textContent = z.name;
-  tip.querySelector('span').textContent = `${fmt(z.q)} sq ft · ${STONE[k].n} · Rs ${STONE[k].r} a sq ft${z.cat === 'wash' ? ' · floor and walls' : ''}`;
+  tip.querySelector('span').textContent = `${dims(z)} · ${fmt(z.q)} sq ft · ${STONE[k].n} · Rs ${STONE[k].r} a sq ft${z.cat === 'wash' ? ' · floor and walls' : ''}`;
   tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.hidden = false;
 });
 addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true });
