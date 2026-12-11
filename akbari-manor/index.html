@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--bust-->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<script>
+(function () {
+  var BUILD = '20261211104720', base = location.pathname.replace(/[^/]*$/, '');
+  var up = base.indexOf('/walkthrough/') > -1 ? '../' : '';
+  fetch(base + up + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.v && j.v !== BUILD) {
+        var u = new URL(location.href);
+        if (u.searchParams.get('v') !== j.v) { u.searchParams.set('v', j.v); location.replace(u.toString()); }
+      }
+    }).catch(function () {});
+})();
+</script>
+<!--/bust-->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akbari Manor Floors</title>
