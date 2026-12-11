@@ -200,7 +200,7 @@ function draw() {
   if (B.length) s += hd(`Roof · ${fmt(A.reduce((a, z) => a + z.q, 0))} sq ft`, ba[0], ba[1] - 2.2) + hd(`Sehan and outside · ${fmt(B.reduce((a, z) => a + z.q, 0))} sq ft`, bb[0] + dx, bb[1] + dy - 2.2);
   s += part(A, 0, 0) + (B.length ? part(B, dx, dy) : '');
   $('plan').innerHTML = s + '</svg>';
-  $('lvsum').textContent = `${LV[lv]}: ${fmt(LQ(lv))} sq ft` + (lv === 'g' || lv === 'f' ? ' · stairs and counters not included' : '');
+  $('lvsum').textContent = `${LV[lv]}: ${fmt(LQ(lv))} sq ft` + (lv === 'g' || lv === 'f' ? ' · stairs and kitchen counters are priced separately in the total below' : '');
   $('key').innerHTML = used.map(k => `<span><i style="background-image:url(${IMG[k]})"></i>${STONE[k].n} · Rs ${STONE[k].r}</span>`).join('');
 }
 draw();
