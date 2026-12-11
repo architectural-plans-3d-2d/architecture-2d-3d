@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>
 (function () {
-  var BUILD = '20261211104720', base = location.pathname.replace(/[^/]*$/, '');
+  var BUILD = '20261211110334', base = location.pathname.replace(/[^/]*$/, '');
   var up = base.indexOf('/walkthrough/') > -1 ? '../' : '';
   fetch(base + up + 'version.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
@@ -62,7 +62,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .total p{margin:0;max-width:42ch;color:var(--mute)}
 .total p strong{color:var(--ink);font-weight:600}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:40px}
-.meter i{display:block;height:100%;width:69.9%;background:var(--hot);border-radius:99px}
+.meter i{display:block;height:100%;width:71.0%;background:var(--hot);border-radius:99px}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:-30px 0 44px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding-bottom:20px}
 .tile{position:relative;border-radius:18px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background-size:cover;border:1px solid var(--line)}
@@ -91,14 +91,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </section>
 <div class="wrap">
   <div class="total">
-    <div class="big"><em>35.0</em><small>lakh</small></div>
-    <p><strong>Rs 34,95,590</strong> for 13,345 sq ft of stone and tiles. Fixing, cement and polishing are extra.</p>
+    <div class="big"><em>35.5</em><small>lakh</small></div>
+    <p><strong>Rs 35,52,110</strong> for 13,345 sq ft of stone and tiles. Fixing, cement and polishing are extra.</p>
   </div>
   <div class="meter"><i></i></div>
-  <div class="legend"><span>Stone + tiles 35.0 lakh</span><span>15.0 lakh left · budget 50 lakh</span></div>
+  <div class="legend"><span>Stone + tiles 35.5 lakh</span><span>14.5 lakh left · budget 50 lakh</span></div>
   <div class="tiles" id="tiles"></div>
   <div class="notes">
-    <div><b>Fixing</b><p>15 lakh is left for fixing. That covers up to about Rs 112 a sq ft and still stays inside 50 lakh.</p></div>
+    <div><b>Fixing</b><p>14.5 lakh is left for fixing. That covers up to about Rs 108 a sq ft and still stays inside 50 lakh.</p></div>
     <div><b>Kitchen counters</b><p>Ground and first floor counters (about 36 ft at 2'6" deep) plus an 8 ft x 3'6" island, 130 sq ft with spare. Send the real sizes if they differ.</p></div>
     <div><b>Roof</b><p>Lay the roof marble rough, not polished. Polished marble on a roof is slippery in rain.</p></div>
   </div>
@@ -116,11 +116,11 @@ const STONE = {
   g500: { n: 'Brown speckled granite', r: 500, base: '#8a6f5c', vein: '#2b221d', t: 'g' },
   g510: { n: 'Salt and pepper granite', r: 510, base: '#8f9294', vein: '#202122', t: 'g' },
   g520: { n: 'Light grey granite', r: 520, base: '#bcbebf', vein: '#45474a', t: 'g' },
-  g550: { n: 'Dark green-black granite', r: 550, base: '#2c332b', vein: '#8a8a62', t: 'g' },
+  g550: { n: 'Black granite', r: 550, base: '#1b1d1c', vein: '#4a4c45', t: 'g' },
   t300: { n: 'Washroom tiles', r: 300, base: '#d9d6d0', vein: '#b9b5ae', t: 't' },
 };
-const pick = z => z.lv === 'b' ? 'm190' : z.cat === 'roof' ? 'm160' : z.cat === 'wash' ? 't300' : ['main', 'out'].includes(z.cat) ? 'g500' : 'm190';
-const ROWS = [['Washrooms, ground + first floor', 't300', 2422], ['Roofs, terraces and sehan', 'm160', 5200], ['Rooms', 'm190', 1930], ['Basement, all of it', 'm190', 1441], ['TV lounge + first-floor lounge', 'g500', 1012], ['Drawing/dining, verandas, car porch', 'g500', 830], ['Stairs', 'g500', 380, 800], ['Kitchen counters + island', 'g550', 130]];
+const pick = z => z.id === 'G13' ? 'g550' : z.lv === 'b' ? 'm190' : z.cat === 'roof' ? 'm160' : z.cat === 'wash' ? 't300' : ['main', 'out'].includes(z.cat) ? 'g500' : 'm190';
+const ROWS = [['Washrooms, ground + first floor', 't300', 2422], ['Roofs, terraces and sehan', 'm160', 5200], ['Rooms', 'm190', 1773], ['Kitchen floor', 'g550', 157], ['Basement, all of it', 'm190', 1441], ['TV lounge + first-floor lounge', 'g500', 1012], ['Drawing/dining, verandas, car porch', 'g500', 830], ['Stairs', 'g500', 380, 800], ['Kitchen counters + island', 'g550', 130]];
 function paint(k, size) {
   const s = STONE[k], c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
   let seed = s.r * 7 + 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -140,7 +140,7 @@ function paint(k, size) {
     g.strokeStyle = '#a7a29a'; g.lineWidth = size / 160;
     for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * c2, 0); g.lineTo(i * c2, size); g.stroke(); g.beginPath(); g.moveTo(0, i * c2); g.lineTo(size, i * c2); g.stroke(); }
   } else {
-    for (let i = 0; i < size * size / 7; i++) { const r = rnd(); g.fillStyle = r < .55 ? s.vein : r < .8 ? '#f4f1ea' : (s.r === 500 ? '#b5654a' : '#6b6e70'); g.globalAlpha = .35 + rnd() * .55; const d = size / 300 + rnd() * size / 110; g.fillRect(rnd() * size, rnd() * size, d, d); }
+    for (let i = 0; i < size * size / 7; i++) { const r = rnd(); g.fillStyle = r < .55 ? s.vein : r < (s.r === 550 ? .62 : .8) ? '#f4f1ea' : (s.r === 500 ? '#b5654a' : '#6b6e70'); g.globalAlpha = .35 + rnd() * .55; const d = size / 300 + rnd() * size / 110; g.fillRect(rnd() * size, rnd() * size, d, d); }
     g.globalAlpha = 1;
   }
   return c;
